@@ -1,0 +1,19 @@
+.detail-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; }
+.gallery-main { aspect-ratio: 1 / 1; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+.gallery-main img { width: 100%; height: 100%; object-fit: contain; }
+.gallery-thumbs { display: flex; gap: 10px; margin-top: 12px; }
+.gallery-thumbs button { width: 72px; height: 72px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+.gallery-thumbs button.active { border-color: var(--primary); }
+.gallery-thumbs img { width: 100%; height: 100%; object-fit: contain; }
+.detail-info h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.price-row { margin: 16px 0; }
+.price.big { font-size: 1.6rem; color: var(--primary); font-weight: 700; }
+.detail-desc { color: var(--text-muted); font-size: 1rem; }
+.specs dl { display: grid; gap: 8px; margin: 16px 0; }
+.specs dl > div { display: flex; justify-content: space-between; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.specs dt { color: var(--text-soft); font-size: .85rem; }
+.specs dd { color: var(--text); font-weight: 600; }
+.spec-list { margin-top: 12px; }
+.detail-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }

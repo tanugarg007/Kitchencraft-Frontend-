@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #FAF6EA;
+  --color-sand: #FAF6EA;
+  --color-pistachio: #FAF6EA;
+  --color-peach: #E8D3B0;
+  --color-terracotta: #43291B;
+  --color-gold: #CFAE6B;
+  --color-charcoal: #43291B;
+  --color-muted: #6B5A4A;
+  --font-display: "Fraunces", serif;
+  --font-sans: "Manrope", sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-sans); background: #FAF6EA; color: #43291B; }
+.font-display { font-family: var(--font-display); }
+
+.card { background: #FFFFFF; border: 1px solid #E8DFC8; border-radius: 14px; }
+.btn-primary { background: #43291B; color: #fff; }
+.btn-primary:hover { background: #623E23; }
+.skeleton { background: linear-gradient(90deg, #E8DFC8 25%, #FAF6EA 50%, #E8DFC8 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.fade-in { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+.cart-link { position: relative; }
+.cart-badge { position: absolute; top: -6px; right: -6px; background: #43291B; color: #fff; font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }

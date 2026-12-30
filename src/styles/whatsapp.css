@@ -1,0 +1,38 @@
+.whatsapp-float, .call-float {
+  position: fixed; bottom: 24px; z-index: 60;
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff;
+  box-shadow: 0 12px 30px rgba(20,89,74,.18);
+  transition: transform .3s var(--ease);
+}
+.whatsapp-float { right: 24px; background: #25D366; }
+.call-float { right: 92px; background: var(--primary); }
+.whatsapp-float:hover, .call-float:hover { transform: translateY(-4px) scale(1.05); }
+.whatsapp-float svg, .call-float svg { width: 26px; height: 26px; }
+
+@media (max-width: 768px) {
+  .whatsapp-float, .call-float { display: none; }
+}
+
+.mobile-bottom-bar { display: none; }
+@media (max-width: 768px) {
+  .mobile-bottom-bar {
+    display: flex;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 0; justify-content: space-around;
+  }
+  .mbb-item {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: .65rem; color: var(--text-muted); position: relative; padding: 4px 8px;
+  }
+  .mbb-item.mbb-wa { color: #25D366; }
+  .mbb-icon { font-size: 1.2rem; }
+  .mbb-badge {
+    position: absolute; top: 0; right: 2px;
+    background: var(--primary); color: #fff; font-size: .6rem;
+    border-radius: 999px; padding: 1px 5px; font-weight: 700;
+  }
+  body { padding-bottom: 70px; }
+}

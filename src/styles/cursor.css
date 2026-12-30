@@ -1,0 +1,5 @@
+.custom-cursor {
+  position: fixed; top: 0; left: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+  border: 2px solid var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999;
+  transition: transform .08s linear; mix-blend-mode: difference;
+}
