@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { API_URL } from "../../services/api.js";
 import toast from "react-hot-toast";
 
 function getSafeRedirect(raw) {
@@ -14,7 +15,7 @@ function getSafeRedirect(raw) {
 }
 
 export default function Login() {
-  const { login, register, user, loading: authLoading } = useAuth();
+  const { login, register, loginWithToken, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [tab, setTab] = useState("login");
@@ -26,6 +27,7 @@ const [loading, setLoading] = useState(false);
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const [countryCode, setCountryCode] = useState("+91");
+  const oauthHandled = useRef(false);
 
   const countryCodes = [
     { code: "+91", label: "India (+91)" },
@@ -99,6 +101,42 @@ const [loading, setLoading] = useState(false);
     navigate(target, { replace: true });
   };
 
+  useEffect(() => {
+    if (oauthHandled.current) return;
+    const sp = new URLSearchParams(location.search);
+    const token = sp.get("token");
+    const oauthError = sp.get("oauth_error");
+    if (!token && !oauthError) return;
+    oauthHandled.current = true;
+    setSubmitted(true);
+    if (oauthError) {
+      const messages = {
+        not_configured: "Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server.",
+        cancelled: "Google sign-in was cancelled.",
+        invalid_state: "Google sign-in expired. Please try again.",
+        admin_email: "This email belongs to an admin account. Use the admin login form.",
+        email_unverified: "Your Google email is not verified.",
+      };
+      setError(messages[oauthError] || "Google sign-in failed. Please try again.");
+      window.history.replaceState({}, "", "/login");
+      return;
+    }
+    setLoading(true);
+    (async () => {
+      try {
+        const u = await loginWithToken(token);
+        toast.success("Welcome");
+        const target = getSafeRedirect(sp.get("redirect"));
+        navigate(u.role === "admin" ? "/admin" : target, { replace: true });
+      } catch {
+        setError("Google sign-in failed. Please try again.");
+        window.history.replaceState({}, "", "/login");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [location.search, loginWithToken, navigate]);
+
   const submitLogin = async (e) => {
     e.preventDefault();
     setSubmitted(true);
@@ -137,8 +175,8 @@ const [loading, setLoading] = useState(false);
   };
 
   const google = () => {
-    // Google sign-in is not configured; if enabled it must create a normal user only.
-    toast("Google sign-in is not configured yet.", { icon: "ℹ️" });
+    const target = getSafeRedirect(from);
+    window.location.href = `${API_URL}/auth/google?redirect=${encodeURIComponent(target)}`;
   };
 
   return (

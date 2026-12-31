@@ -31,7 +31,7 @@ export function CartProvider({ children }) {
   };
   const clear = () => setItems([]);
   const count = items.reduce((s, x) => s + x.qty, 0);
-  const total = items.reduce((s, x) => s + (parseFloat(String(x.price || "0").replace(/[^0-9.]/g, "")) || 0) * x.qty, 0);
+  const total = items.reduce((s, x) => s + ((parseFloat((String(x.price ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/) || ["0"])[0]) || 0) * x.qty), 0);
   return <CartContext.Provider value={{ items, add, remove, setQty, clear, count, total }}>{children}</CartContext.Provider>;
 }
 export const useCart = () => useContext(CartContext);

@@ -8,7 +8,8 @@ import {
   XCircle,
   Tags,
   Inbox,
-  AlertCircle,
+  ClipboardList,
+  CreditCard,
   ImageIcon,
 } from "lucide-react";
 
@@ -28,7 +29,8 @@ export default function Dashboard() {
     { label: "Inactive", value: stats.inactiveProducts, icon: XCircle, color: "#9B7B5A" },
     { label: "Categories", value: stats.totalCategories, icon: Tags, color: "#7A4E2D" },
     { label: "Enquiries", value: stats.totalEnquiries, icon: Inbox, color: "#B8893E" },
-    { label: "New Enquiries", value: stats.newEnquiries, icon: AlertCircle, color: "#9B7B5A" },
+    { label: "Orders", value: stats.totalOrders ?? 0, icon: ClipboardList, color: "#7A4E2D" },
+    { label: "Payments", value: stats.paidPayments ?? 0, icon: CreditCard, color: "#B8893E" },
   ];
 
   const statusStyle = {
@@ -36,6 +38,22 @@ export default function Dashboard() {
     contacted: "bg-blue-100 text-blue-700",
     done: "bg-green-100 text-green-700",
   };
+
+  const orderStatusStyle = {
+    placed: "bg-sky-100 text-sky-700",
+    confirmed: "bg-indigo-100 text-indigo-700",
+    shipped: "bg-amber-100 text-amber-700",
+    delivered: "bg-emerald-100 text-emerald-700",
+    cancelled: "bg-rose-100 text-rose-700",
+  };
+
+  const paymentStyle = {
+    paid: "bg-emerald-100 text-emerald-700",
+    pending: "bg-amber-100 text-amber-700",
+    failed: "bg-rose-100 text-rose-700",
+  };
+
+  const methodLabel = { cod: "COD", razorpay: "Razorpay", paytm: "Paytm" };
 
   return (
     <div className="space-y-6">
@@ -90,6 +108,74 @@ export default function Dashboard() {
                   </tr>
                 )) : (
                   <tr><td colSpan={3} className="px-4 py-6 text-center text-[#2E2118]/50">No enquiries yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-white border border-[#EADFCE] rounded-xl overflow-hidden shadow-sm">
+          <div className="px-4 py-3 border-b border-[#EADFCE]">
+            <h2 className="text-[18px] font-semibold">Recent Orders</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[14px]">
+              <thead className="bg-[#F8F5F0]">
+                <tr>
+                  <th className="px-4 py-2 text-left">Order</th>
+                  <th className="px-4 py-2 text-left">Customer</th>
+                  <th className="px-4 py-2 text-left">Total</th>
+                  <th className="px-4 py-2 text-left">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.recentOrders?.length ? stats.recentOrders.map((o) => (
+                  <tr key={o._id} className="border-t border-[#EADFCE]/50">
+                    <td className="px-4 py-2 font-medium">#{String(o._id).slice(-8).toUpperCase()}</td>
+                    <td className="px-4 py-2 text-[#2E2118]/70">{o.user?.name || "Guest"}</td>
+                    <td className="px-4 py-2 font-semibold">₹{o.total}</td>
+                    <td className="px-4 py-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[12px] font-medium ${orderStatusStyle[o.orderStatus] || "bg-stone-100 text-[#2E2118]"}`}>
+                        {o.orderStatus}
+                      </span>
+                    </td>
+                  </tr>
+                )) : (
+                  <tr><td colSpan={4} className="px-4 py-6 text-center text-[#2E2118]/50">No orders yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-white border border-[#EADFCE] rounded-xl overflow-hidden shadow-sm">
+          <div className="px-4 py-3 border-b border-[#EADFCE]">
+            <h2 className="text-[18px] font-semibold">Recent Payments</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[14px]">
+              <thead className="bg-[#F8F5F0]">
+                <tr>
+                  <th className="px-4 py-2 text-left">Order</th>
+                  <th className="px-4 py-2 text-left">Method</th>
+                  <th className="px-4 py-2 text-left">Amount</th>
+                  <th className="px-4 py-2 text-left">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.recentPayments?.length ? stats.recentPayments.map((o) => (
+                  <tr key={o._id} className="border-t border-[#EADFCE]/50">
+                    <td className="px-4 py-2 font-medium">#{String(o._id).slice(-8).toUpperCase()}</td>
+                    <td className="px-4 py-2 text-[#2E2118]/70">{methodLabel[o.paymentMethod] || o.paymentMethod}</td>
+                    <td className="px-4 py-2 font-semibold">₹{o.total}</td>
+                    <td className="px-4 py-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[12px] font-medium ${paymentStyle[o.paymentStatus] || "bg-stone-100 text-[#2E2118]"}`}>
+                        {o.paymentStatus}
+                      </span>
+                    </td>
+                  </tr>
+                )) : (
+                  <tr><td colSpan={4} className="px-4 py-6 text-center text-[#2E2118]/50">No payments yet.</td></tr>
                 )}
               </tbody>
             </table>

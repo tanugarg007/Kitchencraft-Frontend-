@@ -7,7 +7,8 @@ import toast from "react-hot-toast";
 import { ArrowLeft, ShieldCheck, Truck, CreditCard, MapPin, Package, Minus, Plus, Lock, CheckCircle2, Clock, Tag, Star, ArrowRight } from "lucide-react";
 
 const money = (v) => {
-  const n = parseFloat(String(v || "0").replace(/[^0-9.]/g, ""));
+  const m = String(v ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/);
+  const n = m ? parseFloat(m[0]) : 0;
   return isNaN(n) ? 0 : n;
 };
 
@@ -26,7 +27,8 @@ export default function BuyNow() {
   const [address, setAddress] = useState({ name: user?.name || "", phone: user?.phone || "", address: "", city: "", pincode: "" });
   const [reviews, setReviews] = useState({ reviews: [], avg: 0, count: 0 });
   const [showPayment, setShowPayment] = useState(false);
-  const currentStep = showPayment ? 2 : 1;
+  const addressFilled = Boolean(address.name && address.phone && address.address && address.city && address.pincode);
+  const currentStep = showPayment ? 2 : (addressFilled ? 1 : 0);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
@@ -106,6 +108,11 @@ export default function BuyNow() {
       const payload = { items: [{ productId: product._id, qty }], shippingAddress: address, paymentMethod: backendMethod };
       const { data } = await api.post("/orders", payload);
       if (isOnline && !needsConfirmation) {
+        if (!data.razorpayOrder || !data.key) {
+          toast.error("Online payment is not available right now. Please choose Cash on Delivery.");
+          setPlacing(false);
+          return;
+        }
         const ok = await loadRazorpay();
         if (!ok) { toast.error("Razorpay failed to load"); setPlacing(false); return; }
         const options = {
@@ -123,7 +130,7 @@ export default function BuyNow() {
                 razorpay_signature: response.razorpay_signature,
               });
               toast.success("Payment successful");
-              navigate("/orders");
+              navigate("/order-success", { state: { orderId: data.order._id, total: data.order?.total ?? grandTotal, method: "razorpay" } });
             } catch { toast.error("Verification failed"); }
           },
           prefill: { name: address.name, contact: address.phone },
@@ -133,7 +140,7 @@ export default function BuyNow() {
         rzp.open();
       } else {
         toast.success(method === "paytm" ? "Order placed. Complete payment via Paytm." : (method === "cod" ? "Order placed (COD)" : "Order placed. Complete payment online."));
-        navigate("/orders");
+        navigate("/order-success", { state: { orderId: data.order._id, total: data.order?.total ?? grandTotal, method: backendMethod } });
       }
     } catch (e) {
       toast.error(e.response?.data?.message || "Order failed");

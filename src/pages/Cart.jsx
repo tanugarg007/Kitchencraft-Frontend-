@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import ProductCard from "../components/ProductCard.jsx";
 
 const money = (v) => {
-  const n = parseFloat(String(v || "0").replace(/[^0-9.]/g, ""));
+  const n = parseFloat((String(v ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/) || ["0"])[0]);
   return isNaN(n) ? 0 : n;
 };
 
@@ -120,7 +120,7 @@ export default function Cart() {
           </div>
           <h1 className="text-xl font-bold text-[#212121] mb-2">Your cart is empty</h1>
           <p className="text-gray-500 mb-4 text-sm">Looks like you haven't added anything yet.</p>
-          <Link to="/catalog" className="inline-flex items-center gap-2 bg-[#43291B] text-white px-6 py-2.5 rounded-lg font-semibold shadow hover:bg-[#362115] transition">
+          <Link to="/catalog" style={{ color: "#fff" }} className="inline-flex items-center gap-2 bg-[#43291B] text-white px-6 py-2.5 rounded-lg font-semibold shadow hover:bg-[#362115] transition">
             Start shopping <ArrowRight size={16} />
           </Link>
         </div>

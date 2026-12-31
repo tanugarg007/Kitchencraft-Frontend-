@@ -21,6 +21,7 @@ import Contact from "./pages/Contact.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Account from "./pages/Account.jsx";
 import Orders from "./pages/Orders.jsx";
+import OrderSuccess from "./pages/OrderSuccess.jsx";
 
 import Login from "./admin/pages/Login.jsx";
 import ForgotPassword from "./admin/pages/ForgotPassword.jsx";
@@ -34,6 +35,7 @@ import SettingsAdmin from "./admin/pages/Settings.jsx";
 import ChangePassword from "./admin/pages/ChangePassword.jsx";
 import ReviewsAdmin from "./admin/pages/Reviews.jsx";
 import OrdersAdmin from "./admin/pages/Orders.jsx";
+import PaymentsAdmin from "./admin/pages/Payments.jsx";
 import AdminsAdmin from "./admin/pages/Admins.jsx";
 
 export default function App() {
@@ -55,6 +57,7 @@ export default function App() {
           <Route path="settings" element={<SettingsAdmin />} />
           <Route path="reviews" element={<ReviewsAdmin />} />
           <Route path="orders" element={<ErrorBoundary><OrdersAdmin /></ErrorBoundary>} />
+          <Route path="payments" element={<ErrorBoundary><PaymentsAdmin /></ErrorBoundary>} />
           <Route path="admins" element={<AdminsAdmin />} />
           <Route path="change-password" element={<ChangePassword />} />
         </Route>
@@ -75,6 +78,7 @@ export default function App() {
                 <Route path="/my-list" element={<MyList />} />
                 <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
                 <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+                <Route path="/order-success" element={<ProtectedRoute><OrderSuccess /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </main>

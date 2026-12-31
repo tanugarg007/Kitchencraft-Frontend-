@@ -175,7 +175,7 @@ export default function Orders() {
                         <p className="font-medium truncate">{it.name}</p>
                         <p className="text-xs text-text-muted mt-0.5">Qty: {it.qty} × ₹{it.price}</p>
                       </div>
-                      <p className="font-bold">₹{(parseFloat(String(it.price || "0").replace(/[^0-9.]/g, "")) || 0) * (it.qty || 1)}</p>
+                      <p className="font-bold">₹{(parseFloat((String(it.price ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/) || ["0"])[0]) || 0) * (it.qty || 1)}</p>
                     </div>
                   ))}
                 </div>

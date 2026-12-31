@@ -33,9 +33,30 @@ export default function Contact() {
             <a href={telLink(settings?.phone)} className="btn btn-primary">Call Now</a>
             <a href={waLink(settings?.whatsapp, "Hi, I'd like to enquire.")} target="_blank" rel="noreferrer" className="btn btn-outline">WhatsApp</a>
           </div>
-          {settings?.googleMapLink && (
-            <div className="mt-4 card h-64 flex items-center justify-center">
-              <a href={settings.googleMapLink} target="_blank" rel="noreferrer" className="text-terracotta">Open in Google Maps</a>
+          {settings?.address && (
+            <div className="mt-4 card overflow-hidden">
+              <iframe
+                title="Shop location map"
+                src={`https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`}
+                width="100%"
+                height="260"
+                style={{ border: 0, display: "block" }}
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <div className="p-3 text-center">
+                <a
+                  href={settings.googleMapLink && settings.googleMapLink !== "https://maps.google.com"
+                    ? settings.googleMapLink
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-terracotta"
+                >
+                  Open in Google Maps
+                </a>
+              </div>
             </div>
           )}
         </div>

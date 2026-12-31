@@ -125,8 +125,8 @@ export default function ProductDetail() {
 
   if (!product) return <div className="max-w-7xl mx-auto px-4 py-8"><Skeleton className="h-96" /></div>;
 
-  const priceNum = parseFloat(String(product.price || "0").replace(/[^0-9.]/g, "")) || 0;
-  const mrpNum = parseFloat(String(product.mrp || "0").replace(/[^0-9.]/g, "")) || 0;
+  const priceNum = parseFloat((String(product.price ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/) || ["0"])[0]) || 0;
+  const mrpNum = parseFloat((String(product.mrp ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/) || ["0"])[0]) || 0;
   const piecesNum = parseInt(String(product.pieces_per_set || "").match(/\d+/)?.[0] || "0", 10) || 0;
   const moqNum = parseInt(String(product.moq || "").match(/\d+/)?.[0] || "0", 10) || 0;
   const stockQty = Number(product.stockQty) || 0;

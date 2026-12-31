@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import api from "../../services/api.js";
 import toast from "react-hot-toast";
 
@@ -238,128 +238,141 @@ export default function OrdersAdmin() {
         </div>
       )}
 
-      <div className="space-y-5">
-        {filtered.map((o) => {
-          const isExpanded = expanded === o._id;
-          const currentStep = stepIndex(o.orderStatus);
-          return (
-            <div
-              key={o._id}
-              className="bg-white border border-[#EADFCE] rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden"
-            >
-              {/* Order header */}
-              <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 bg-gradient-to-r from-[#FBF6EE] to-white border-b border-[#EADFCE]">
-                <div className="flex flex-wrap items-center gap-6">
-                  <div>
-                    <p className="text-[10px] text-[#2E2118]/50 uppercase tracking-widest">Order</p>
-                    <p className="font-bold text-[#2E2118]">#{String(o._id).slice(-8).toUpperCase()}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-[#2E2118]/50 uppercase tracking-widest">Date</p>
-                    <p className="text-sm font-medium text-[#2E2118]">
-                      {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-[#2E2118]/50 uppercase tracking-widest">Customer</p>
-                    <p className="text-sm font-semibold text-[#2E2118]">{o.user?.name || "Guest"}</p>
-                    <p className="text-xs text-[#2E2118]/60">{o.user?.email}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${STATUS_COLORS[o.orderStatus] || "bg-gray-100 text-gray-700 border-gray-200"}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[o.orderStatus] || "bg-gray-500"}`} />
-                    {o.orderStatus}
-                  </span>
-                  <select
-                    value={o.orderStatus}
-                    onChange={(e) => update(o._id, e.target.value)}
-                    className="border border-[#EADFCE] rounded-xl px-3 py-1.5 text-sm bg-white font-medium"
-                  >
-                    {["placed", "confirmed", "shipped", "delivered", "cancelled"].map((s) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+      <div className="bg-white border border-[#EADFCE] rounded-2xl overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-[14px]">
+            <thead className="bg-[#F8F5F0] text-[#2E2118]/70">
+              <tr>
+                <th className="px-4 py-3 text-left">Order</th>
+                <th className="px-4 py-3 text-left">Date</th>
+                <th className="px-4 py-3 text-left">Customer</th>
+                <th className="px-4 py-3 text-left">Payment</th>
+                <th className="px-4 py-3 text-right">Total</th>
+                <th className="px-4 py-3 text-left">Status</th>
+                <th className="px-4 py-3 text-left">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length ? filtered.map((o) => {
+                const isExpanded = expanded === o._id;
+                const currentStep = stepIndex(o.orderStatus);
+                const itemCount = (o.items || []).reduce((s, i) => s + (i.qty || 1), 0);
+                return (
+                  <Fragment key={o._id}>
+                    <tr key={o._id} className="border-t border-[#EADFCE]/50">
+                      <td className="px-4 py-3 font-semibold">#{String(o._id).slice(-8).toUpperCase()}</td>
+                      <td className="px-4 py-3 text-[#2E2118]/70">
+                        {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-medium">{o.user?.name || "Guest"}</p>
+                        <p className="text-xs text-[#2E2118]/60">{o.user?.email}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="capitalize font-medium">{o.paymentMethod}</p>
+                        <p className={`text-xs font-bold capitalize ${PAYMENT_COLORS[o.paymentStatus] || ""}`}>{o.paymentStatus}</p>
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-[#7A4E2D]">₹{o.total}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${STATUS_COLORS[o.orderStatus] || "bg-gray-100 text-gray-700 border-gray-200"}`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${STATUS_DOT[o.orderStatus] || "bg-gray-500"}`} />
+                            {o.orderStatus}
+                          </span>
+                          <select
+                            value={o.orderStatus}
+                            onChange={(e) => update(o._id, e.target.value)}
+                            className="border border-[#EADFCE] rounded-xl px-2 py-1 text-xs bg-white font-medium"
+                          >
+                            {["placed", "confirmed", "shipped", "delivered", "cancelled"].map((s) => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap gap-2 items-center">
+                          <button
+                            onClick={() => setExpanded(isExpanded ? null : o._id)}
+                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#EADFCE] bg-white hover:bg-[#F5EBDD] transition"
+                          >
+                            {isExpanded ? "Hide" : `View (${itemCount})`}
+                          </button>
+                          {o.orderStatus === "confirmed" && !(o.shipment?.awbCode || o.shipment?.shipmentId) && (
+                            <button onClick={() => openShipModal(o)} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#7A4E2D] text-white hover:bg-[#5e3a20] transition shadow-sm">
+                              🚚 Ship Order
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                    {isExpanded && (
+                      <tr key={`${o._id}-details`} className="border-t border-[#EADFCE]/50 bg-[#FBF6EE]">
+                        <td colSpan={7} className="px-4 py-4 space-y-4">
+                          {o.orderStatus !== "cancelled" && (
+                            <div>
+                              <div className="flex items-center justify-between text-[10px] uppercase tracking-widest text-[#2E2118]/50 mb-2">
+                                {STEPS.map((s) => (
+                                  <span key={s} className={currentStep >= STEPS.indexOf(s) ? "text-[#7A4E2D] font-semibold" : ""}>{s}</span>
+                                ))}
+                              </div>
+                              <div className="h-1.5 bg-[#EADFCE] rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-gradient-to-r from-[#7A4E2D] to-[#A0673A] rounded-full transition-all duration-500"
+                                  style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}
+                                />
+                              </div>
+                            </div>
+                          )}
 
-              {/* Progress bar (only for non-cancelled) */}
-              {o.orderStatus !== "cancelled" && (
-                <div className="px-6 py-3 border-b border-[#EADFCE] bg-white">
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-widest text-[#2E2118]/50 mb-2">
-                    {STEPS.map((s) => (
-                      <span key={s} className={currentStep >= STEPS.indexOf(s) ? "text-[#7A4E2D] font-semibold" : ""}>{s}</span>
-                    ))}
-                  </div>
-                  <div className="h-1.5 bg-[#EADFCE] rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-[#7A4E2D] to-[#A0673A] rounded-full transition-all duration-500"
-                      style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
+                          <div className="space-y-3">
+                            {(o.items || []).map((it, idx) => (
+                              <div key={idx} className="flex items-center gap-4">
+                                {it.image ? (
+                                  <img src={it.image} alt={it.name} className="w-12 h-12 object-contain rounded-xl border border-[#EADFCE] bg-white" />
+                                ) : (
+                                  <div className="w-12 h-12 rounded-xl border border-[#EADFCE] bg-[#F5EBDD] flex items-center justify-center text-[#2E2118]/40 text-xs">No img</div>
+                                )}
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-medium text-[#2E2118] truncate">{it.name}</p>
+                                  <p className="text-xs text-[#2E2118]/60 mt-0.5">Qty: {it.qty} × ₹{it.price}</p>
+                                </div>
+                                <p className="font-bold text-[#2E2118]">
+                                  ₹{(parseFloat((String(it.price ?? "").replace(/,/g, "").match(/\d+(\.\d+)?/) || ["0"])[0]) || 0) * (it.qty || 1)}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
 
-              {/* Items */}
-              <div className="px-6 py-4 space-y-3">
-                {(o.items || []).map((it, idx) => (
-                  <div key={idx} className="flex items-center gap-4 group">
-                    {it.image ? (
-                      <img src={it.image} alt={it.name} className="w-16 h-16 object-contain rounded-xl border border-[#EADFCE] bg-white group-hover:scale-105 transition" />
-                    ) : (
-                      <div className="w-16 h-16 rounded-xl border border-[#EADFCE] bg-[#F5EBDD] flex items-center justify-center text-[#2E2118]/40 text-xs">No img</div>
+                          <div className="flex flex-wrap gap-6 text-sm">
+                            {o.shippingAddress && (
+                              <div>
+                                <p className="text-[10px] text-[#2E2118]/50 uppercase tracking-widest">Ship to</p>
+                                <p className="text-sm text-[#2E2118]">{o.shippingAddress.name}</p>
+                                <p className="text-xs text-[#2E2118]/60">{o.shippingAddress.address}, {o.shippingAddress.city} - {o.shippingAddress.pincode}</p>
+                              </div>
+                            )}
+                            {o.needsConfirmation && (
+                              <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-700 self-center">Needs confirmation</span>
+                            )}
+                            {o.shipment?.awbCode && (
+                              <>
+                                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 self-center">AWB: {o.shipment.awbCode}</span>
+                                <button onClick={() => cancelShipment(o._id)} className="px-3 py-1.5 text-xs font-medium rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 transition self-center">Cancel Shipment</button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
                     )}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-[#2E2118] truncate">{it.name}</p>
-                      <p className="text-xs text-[#2E2118]/60 mt-0.5">Qty: {it.qty} × ₹{it.price}</p>
-                    </div>
-                    <p className="font-bold text-[#2E2118]">
-                      ₹{(parseFloat(String(it.price || "0").replace(/[^0-9.]/g, "")) || 0) * (it.qty || 1)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 bg-[#FBF6EE] border-t border-[#EADFCE]">
-                <div className="flex flex-wrap gap-6 text-sm">
-                  <div>
-                    <p className="text-[10px] text-[#2E2118]/50 uppercase tracking-widest">Payment</p>
-                    <p className="font-semibold text-[#2E2118] capitalize">{o.paymentMethod}</p>
-                    <p className={`text-xs font-bold capitalize ${PAYMENT_COLORS[o.paymentStatus] || ""}`}>{o.paymentStatus}</p>
-                  </div>
-                  {o.shippingAddress && (
-                    <div>
-                      <p className="text-[10px] text-[#2E2118]/50 uppercase tracking-widest">Ship to</p>
-                      <p className="text-sm text-[#2E2118]">{o.shippingAddress.name}</p>
-                      <p className="text-xs text-[#2E2118]/60">{o.shippingAddress.city}, {o.shippingAddress.pincode}</p>
-                    </div>
-                  )}
-                  {o.needsConfirmation && (
-                    <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-700 self-center">Needs confirmation</span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2 items-center">
-                  {o.orderStatus === "confirmed" && !(o.shipment?.awbCode || o.shipment?.shipmentId) && (
-                    <button onClick={() => openShipModal(o)} className="px-4 py-2 text-sm font-semibold rounded-xl bg-[#7A4E2D] text-white hover:bg-[#5e3a20] transition shadow-sm">
-                      🚚 Ship Order
-                    </button>
-                  )}
-                  {o.shipment?.awbCode && (
-                    <>
-                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">AWB: {o.shipment.awbCode}</span>
-                      <button onClick={() => cancelShipment(o._id)} className="px-3 py-1.5 text-xs font-medium rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 transition">Cancel Shipment</button>
-                    </>
-                  )}
-                </div>
-                <div className="text-right">
-                  <p className="text-[10px] text-[#2E2118]/50 uppercase tracking-widest">Total</p>
-                  <p className="text-2xl font-extrabold text-[#7A4E2D]">₹{o.total}</p>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+                  </Fragment>
+                );
+              }) : (
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-[#2E2118]/50">No orders found for this filter.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {shipOrder && (
