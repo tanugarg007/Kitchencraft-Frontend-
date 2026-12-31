@@ -12,6 +12,7 @@ export default function ForgotPassword() {
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState("email"); // email | otp | reset | done
+  const [doneMessage, setDoneMessage] = useState("");
 
   const sendOtp = async (e) => {
     if (e) e.preventDefault();
@@ -51,10 +52,15 @@ export default function ForgotPassword() {
     }
     setLoading(true);
     try {
-      await api.post("/auth/reset-password", { token: resetToken, password });
-      toast.success("Password reset. Please log in.");
+      const { data } = await api.post("/auth/reset-password", { token: resetToken, password });
+      const resetEmail = data.email || email;
+      const message = "Password reset successful. Please log in with your new password.";
+      toast.success(message);
+      setDoneMessage(message);
+      setPassword("");
+      setConfirm("");
       setStep("done");
-      setTimeout(() => navigate("/login"), 1200);
+      setTimeout(() => navigate("/login", { state: { email: resetEmail, message }, replace: true }), 1200);
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to reset password");
     } finally {
@@ -140,7 +146,13 @@ export default function ForgotPassword() {
           </form>
         )}
 
-        {step === "done" && <p className="text-center text-sm">Redirecting to login…</p>}
+        {step === "done" && (
+          <p className="text-center text-sm text-green-700">
+            {doneMessage || "Password reset successful. Please log in with your new password."}
+            <br />
+            Redirecting to login…
+          </p>
+        )}
 
         <div className="text-center">
           <Link to="/login" className="text-sm text-terracotta">Back to login</Link>

@@ -20,9 +20,17 @@ export default function Login() {
   const location = useLocation();
   const [tab, setTab] = useState("login");
   const [submitted, setSubmitted] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", phone: "" });
+  const initialState = location.state || {};
+  const [form, setForm] = useState({
+    name: "",
+    email: typeof initialState.email === "string" ? initialState.email : "",
+    password: "",
+    confirm: "",
+    phone: "",
+  });
 const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState(typeof initialState.message === "string" ? initialState.message : "");
   const [showPass, setShowPass] = useState(false);
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
@@ -84,6 +92,11 @@ const [loading, setLoading] = useState(false);
 
   const params = new URLSearchParams(location.search);
   const from = location.state?.from || params.get("redirect") || params.get("next") || "/";
+
+  useEffect(() => {
+    if (initialState.message) toast.success(initialState.message);
+    if (location.state) window.history.replaceState({}, "", location.pathname + location.search);
+  }, []);
 
   useEffect(() => {
     if (authLoading) return;
@@ -228,8 +241,8 @@ const [loading, setLoading] = useState(false);
                   placeholder="you@example.com"
                   type="email"
                   autoComplete="email"
-                  defaultValue={form.email}
-                  onInput={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                  value={form.email}
+                  onChange={(e) => { setForm((f) => ({ ...f, email: e.target.value })); setNotice(""); setError(""); }}
                   className="input"
                   required
                 />
@@ -243,8 +256,8 @@ const [loading, setLoading] = useState(false);
                     placeholder="••••••••"
                     type={showPass ? "text" : "password"}
                     autoComplete="current-password"
-                    defaultValue={form.password}
-                    onInput={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                    value={form.password}
+                    onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
                     className="input pr-12"
                     required
                   />
@@ -256,6 +269,7 @@ const [loading, setLoading] = useState(false);
               <div className="flex justify-end">
                 <Link to="/admin/forgot-password" className="text-xs text-primary hover:underline">Forgot password?</Link>
               </div>
+              {notice && <p className="text-green-700 text-sm">{notice}</p>}
               {error && <p className="text-red-600 text-sm">{error}</p>}
               <button disabled={loading} className="btn btn-primary btn-block">
                 {loading ? "Signing in..." : "Login"}
