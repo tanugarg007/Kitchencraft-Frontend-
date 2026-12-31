@@ -7,7 +7,6 @@ export default function ForgotPassword() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
-  const [devOtp, setDevOtp] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -18,11 +17,10 @@ export default function ForgotPassword() {
     if (e) e.preventDefault();
     setLoading(true);
     try {
-      const { data } = await api.post("/auth/forgot-password", { email });
-      setDevOtp(data.devOtp || "");
+      await api.post("/auth/forgot-password", { email });
       setOtp("");
       setStep("otp");
-      toast.success(data.devOtp ? "OTP generated (dev mode)" : "OTP sent to your email");
+      toast.success("OTP sent to your email");
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to send OTP");
     } finally {
@@ -91,11 +89,6 @@ export default function ForgotPassword() {
             <p className="text-sm text-muted text-center">
               Enter the 6-digit OTP sent to <b>{email}</b>.
             </p>
-            {devOtp && (
-              <p className="text-xs text-center bg-yellow-100 border border-yellow-300 rounded px-3 py-2">
-                Dev mode (SMTP not set): your OTP is <b className="tracking-widest">{devOtp}</b>
-              </p>
-            )}
             <input
               type="text"
               inputMode="numeric"
