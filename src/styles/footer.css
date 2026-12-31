@@ -9,7 +9,25 @@
 .footer a:hover { color: #fff; text-decoration: underline; }
 .footer ul { list-style: none; padding: 0; margin: 0; }
 .footer li { margin-bottom: 6px; }
-.footer-pay { margin-top: 8px; font-weight: 600; color: #FAF6EA; }
+.footer-pay { margin-top: 14px; }
+.footer-pay-title { margin: 0 0 8px; font-weight: 600; color: #FAF6EA; font-size: .9rem; }
+.footer-pay-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.footer-pay-list .footer-pay-item {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0; padding: 5px 8px; border-radius: 8px;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(250, 246, 234, .18);
+  color: #F0E4CC; font-size: .75rem; line-height: 1.2; white-space: nowrap;
+}
+.footer-pay-list .footer-pay-item-active {
+  background: rgba(255, 255, 255, .14); border-color: rgba(250, 246, 234, .5); color: #FAF6EA; font-weight: 600;
+}
+.footer-pay-icon { display: inline-flex; align-items: center; color: inherit; }
+.footer-pay-badge {
+  margin-left: 2px; padding: 1px 5px; border-radius: 999px;
+  background: rgba(255, 255, 255, .16); color: #FAF6EA; font-size: .62rem; font-weight: 600;
+}
+.footer-pay-badge-soon { background: transparent; color: #E2CFAF; font-weight: 500; }
+.footer-pay-note { margin: 8px 0 0; font-size: .75rem; color: #E2CFAF; }
 .footer-socials { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .footer-social {
   width: 36px; height: 36px; border-radius: 50%;

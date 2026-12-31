@@ -3,6 +3,81 @@ import { Link } from "react-router-dom";
 import { useSettings } from "../hooks/useSettings.js";
 import { waLink, telLink } from "../utils/whatsapp.js";
 
+const PAYMENT_METHODS = [
+  {
+    name: "Cash on Delivery",
+    label: "Cash on Delivery (COD)",
+    available: true,
+    icon: (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2" y="6" width="20" height="12" rx="2" />
+        <circle cx="12" cy="12" r="2.5" />
+        <path d="M6 12h.01M18 12h.01" />
+      </svg>
+    ),
+  },
+  {
+    name: "UPI",
+    label: "UPI",
+    available: false,
+    icon: (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="6" y="2" width="12" height="20" rx="2" />
+        <path d="M10 18h4" />
+        <path d="M9 9l3-3 3 3M9 12l3 3 3-3" />
+      </svg>
+    ),
+  },
+  {
+    name: "Paytm",
+    label: "Paytm",
+    available: false,
+    icon: (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M19 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-2" />
+        <path d="M21 12H9" />
+        <path d="M16 9l3 3-3 3" />
+      </svg>
+    ),
+  },
+  {
+    name: "Credit Cards",
+    label: "Credit Cards",
+    available: false,
+    icon: (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2" y="5" width="20" height="14" rx="2" />
+        <path d="M2 10h20" />
+        <path d="M6 15h4" />
+      </svg>
+    ),
+  },
+  {
+    name: "Debit Cards",
+    label: "Debit Cards",
+    available: false,
+    icon: (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2" y="5" width="20" height="14" rx="2" />
+        <path d="M2 10h20" />
+        <rect x="5" y="13.5" width="5" height="2.5" rx="0.5" />
+      </svg>
+    ),
+  },
+  {
+    name: "Net Banking",
+    label: "Net Banking",
+    available: false,
+    icon: (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 10l9-6 9 6" />
+        <path d="M5 10v8M9 10v8M15 10v8M19 10v8" />
+        <path d="M3 20h18" />
+      </svg>
+    ),
+  },
+];
+
 export default function Footer() {
   const { settings } = useSettings();
   const [categories, setCategories] = useState([]);
@@ -70,14 +145,34 @@ export default function Footer() {
             <li><Link to="/my-list">Wishlist</Link></li>
             <li><Link to="/contact">Contact Us</Link></li>
             <li><Link to="/about">About Us</Link></li>
-            <li><Link to="/admin/login">Admin Login</Link></li>
+            <li><Link to="/admin/login">Login</Link></li>
           </ul>
         </div>
         <div>
           <h4>Contact</h4>
           <p>{settings?.phone && <a href={telLink(settings.phone)}>{settings.phone}</a>}</p>
           {socials.youtube && <p><a href={socials.youtube} target="_blank" rel="noreferrer">YouTube</a></p>}
-          <p className="footer-pay">Payment: Cash on Delivery</p>
+          <div className="footer-pay">
+            <p className="footer-pay-title">Payment Methods</p>
+            <ul className="footer-pay-list" aria-label="Payment methods">
+              {PAYMENT_METHODS.map((m) => (
+                <li
+                  key={m.name}
+                  className={`footer-pay-item${m.available ? " footer-pay-item-active" : ""}`}
+                  title={m.available ? `${m.label} - available now` : `${m.label} - coming soon`}
+                >
+                  <span className="footer-pay-icon">{m.icon}</span>
+                  <span>{m.label}</span>
+                  {m.available ? (
+                    <span className="footer-pay-badge">Available</span>
+                  ) : (
+                    <span className="footer-pay-badge footer-pay-badge-soon">Coming soon</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="footer-pay-note">Cash on Delivery is available now. Other methods are coming soon.</p>
+          </div>
         </div>
       </div>
       <div className="footer-bottom">
