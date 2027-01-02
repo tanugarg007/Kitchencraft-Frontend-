@@ -24,7 +24,7 @@ export default function SettingsAdmin() {
     } catch { toast.error("Failed"); }
   };
 
-  const fields = ["shopName", "phone", "whatsapp", "address", "timings", "googleMapLink", "heroHeading", "offerBanner", "heroImage", "freeShippingThreshold", "deliveryCharge", "dispatchDays", "deliveryDays", "returnDays", "unboxingHours", "refundDays"];
+  const fields = ["shopName", "phone", "whatsapp", "businessEmail", "address", "timings", "googleMapLink", "heroHeading", "offerBanner", "heroImage", "freeShippingThreshold", "deliveryCharge", "dispatchDays", "deliveryDays", "returnDays", "unboxingHours", "refundDays"];
 
   return (
     <form onSubmit={save} className="space-y-4">

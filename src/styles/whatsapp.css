@@ -5,8 +5,8 @@
   box-shadow: 0 12px 30px rgba(20,89,74,.18);
   transition: transform .3s var(--ease);
 }
-.whatsapp-float { right: 24px; background: #25D366; }
-.call-float { right: 92px; background: var(--primary); }
+.whatsapp-float { right: 92px; background: #25D366; }
+.call-float { right: 24px; background: var(--primary); }
 .whatsapp-float:hover, .call-float:hover { transform: translateY(-4px) scale(1.05); }
 .whatsapp-float svg, .call-float svg { width: 26px; height: 26px; }
 

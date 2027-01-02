@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../../services/api.js";
 import toast from "react-hot-toast";
 
@@ -26,12 +27,25 @@ const PAYMENT_COLORS = {
 
 const STEPS = ["placed", "confirmed", "shipped", "delivered"];
 
+const NOTIFY_COLORS = {
+  sent: "bg-emerald-100 text-emerald-700 border-emerald-200",
+  failed: "bg-rose-100 text-rose-700 border-rose-200",
+  pending: "bg-sky-100 text-sky-700 border-sky-200",
+  sending: "bg-sky-100 text-sky-700 border-sky-200",
+  skipped: "bg-stone-100 text-stone-600 border-stone-200",
+};
+
+const fmtTime = (d) =>
+  d ? new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+
 export default function OrdersAdmin() {
+  const [searchParams] = useSearchParams();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
-  const [expanded, setExpanded] = useState(null);
+  const [expanded, setExpanded] = useState(searchParams.get("order") || null);
+  const [retrying, setRetrying] = useState(false);
   const [shipOrder, setShipOrder] = useState(null);
   const [shipForm, setShipForm] = useState({
     customerName: "", phone: "", address: "", city: "", pincode: "", state: "",
@@ -51,6 +65,31 @@ export default function OrdersAdmin() {
       .finally(() => setLoading(false));
   };
   useEffect(load, []);
+
+  // Open the order passed in the URL (from the dashboard) and scroll to it.
+  useEffect(() => {
+    const target = searchParams.get("order");
+    if (target) setExpanded(target);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const el = document.getElementById(`order-row-${expanded}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [expanded, loading]);
+
+  const retryNotifications = async (id) => {
+    setRetrying(true);
+    try {
+      await api.post(`/orders/${id}/notifications/retry`);
+      toast.success("Notifications retried");
+      load();
+    } catch (e) {
+      toast.error(e.response?.data?.message || "Retry failed");
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   const update = async (id, status) => {
     try { await api.put(`/orders/${id}/status`, { status }); toast.success("Status updated"); load(); }
@@ -259,7 +298,7 @@ export default function OrdersAdmin() {
                 const itemCount = (o.items || []).reduce((s, i) => s + (i.qty || 1), 0);
                 return (
                   <Fragment key={o._id}>
-                    <tr key={o._id} className="border-t border-[#EADFCE]/50">
+                    <tr key={o._id} id={`order-row-${o._id}`} className="border-t border-[#EADFCE]/50">
                       <td className="px-4 py-3 font-semibold">#{String(o._id).slice(-8).toUpperCase()}</td>
                       <td className="px-4 py-3 text-[#2E2118]/70">
                         {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
@@ -342,6 +381,38 @@ export default function OrdersAdmin() {
                                 </p>
                               </div>
                             ))}
+                          </div>
+
+                          <div>
+                            <div className="flex items-center justify-between gap-3 mb-2">
+                              <p className="text-[10px] text-[#2E2118]/50 uppercase tracking-widest">Shopkeeper notifications</p>
+                              <button
+                                onClick={() => retryNotifications(o._id)}
+                                disabled={retrying}
+                                className="px-3 py-1 text-xs font-medium rounded-lg border border-[#EADFCE] bg-white hover:bg-[#F5EBDD] disabled:opacity-60 transition"
+                              >
+                                {retrying ? "Retrying..." : "Retry notifications"}
+                              </button>
+                            </div>
+                            <div className="grid sm:grid-cols-2 gap-2">
+                              {[["Email", o.notifications?.email], ["WhatsApp", o.notifications?.whatsapp]].map(([label, n]) => (
+                                <div key={label} className="rounded-xl border border-[#EADFCE] bg-white px-3 py-2 text-xs">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-semibold text-[#2E2118]">{label}</span>
+                                    <span className={`px-2 py-0.5 rounded-full font-semibold border ${NOTIFY_COLORS[n?.status] || "bg-stone-100 text-stone-600 border-stone-200"}`}>
+                                      {n?.status || "not started"}
+                                    </span>
+                                  </div>
+                                  <div className="mt-1 text-[11px] text-[#2E2118]/60 space-y-0.5">
+                                    {n?.sentAt && <p>Sent: {fmtTime(n.sentAt)}</p>}
+                                    {n?.lastAttemptAt && !n?.sentAt && <p>Last try: {fmtTime(n.lastAttemptAt)}</p>}
+                                    {n?.nextRetryAt && n?.status === "failed" && <p>Next retry: {fmtTime(n.nextRetryAt)}</p>}
+                                    {n?.attempts > 0 && <p>Tries: {n.attempts}</p>}
+                                    {n?.lastError && <p className="text-rose-600 break-words">{n.lastError}</p>}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
                           </div>
 
                           <div className="flex flex-wrap gap-6 text-sm">

@@ -1,4 +1,4 @@
-import { createContext, useRef, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import api from "../../services/api.js";
@@ -17,6 +17,7 @@ import {
   X,
   User,
   Shield,
+  Bell,
 } from "lucide-react";
 
 export const AdminSearchContext = createContext({ query: "", setQuery: () => {} });
@@ -52,7 +53,23 @@ export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const [pendingOrders, setPendingOrders] = useState(0);
   const fileInputRef = useRef(null);
+
+  // Poll the backend for pending orders so the notification badge stays current.
+  useEffect(() => {
+    let active = true;
+    const loadBadge = () => {
+      api
+        .get("/admin/stats/notifications")
+        .then((r) => { if (active) setPendingOrders(Number(r.data?.pendingOrders) || 0); })
+        .catch(() => {});
+    };
+    loadBadge();
+    const timer = setInterval(loadBadge, 30000);
+    window.addEventListener("focus", loadBadge);
+    return () => { active = false; clearInterval(timer); window.removeEventListener("focus", loadBadge); };
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
@@ -106,7 +123,15 @@ export default function AdminLayout() {
               onClick={() => setMobileOpen(false)}
             >
               <Icon size={18} />
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              {item.to === "/admin/orders" && pendingOrders > 0 && (
+                <span
+                  title={`${pendingOrders} pending order${pendingOrders === 1 ? "" : "s"}`}
+                  className="min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center"
+                >
+                  {pendingOrders > 99 ? "99+" : pendingOrders}
+                </span>
+              )}
             </NavLink>
           );
         })}
@@ -159,6 +184,18 @@ export default function AdminLayout() {
             <div className="flex flex-col md:flex-row md:items-center gap-3">
               <h1 className="text-[24px] font-semibold leading-tight">{title}</h1>
               <div className="flex items-center gap-3 md:ml-auto">
+                <button
+                  onClick={() => navigate("/admin/orders")}
+                  title={pendingOrders > 0 ? `${pendingOrders} pending order${pendingOrders === 1 ? "" : "s"}` : "No pending orders"}
+                  className="relative p-2 rounded-xl border border-[#EADFCE] bg-white hover:bg-[#F5EBDD] transition"
+                >
+                  <Bell size={18} className="text-[#7A4E2D]" />
+                  {pendingOrders > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center">
+                      {pendingOrders > 99 ? "99+" : pendingOrders}
+                    </span>
+                  )}
+                </button>
                 <div className="relative">
                   <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#2E2118]/50" />
                   <input
