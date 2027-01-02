@@ -21,7 +21,7 @@ export default function MyList() {
   };
 
   return (
-    <div className="container" style={{ padding: "64px 32px" }}>
+    <div className="container" style={{ padding: "clamp(32px, 6vw, 64px) clamp(16px, 4vw, 32px)" }}>
       <h1 className="font-display text-3xl mb-6">My Bulk List</h1>
       {items.length === 0 ? (
         <div className="card p-8 text-center">
@@ -32,7 +32,7 @@ export default function MyList() {
         <>
           <div className="space-y-3 mb-6">
             {items.map((it) => (
-              <div key={it._id} className="card p-4 flex items-center gap-4">
+              <div key={it._id} className="card p-4 flex flex-wrap items-center gap-4">
                 <img src={it.image} alt={it.name} className="w-16 h-16 object-contain rounded" />
                 <div className="flex-1">
                   <p className="font-display font-semibold">{it.name}</p>

@@ -129,7 +129,7 @@ export default function Cart() {
   }
 
   return (
-    <div className="bg-[#F7F8FA] pb-24 lg:pb-6">
+    <div className="bg-[#F7F8FA] pb-24 lg:pb-6 page-with-mobile-bar">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
@@ -241,7 +241,7 @@ export default function Cart() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
                         <label className="block text-xs font-semibold text-gray-500 mb-1">Full Name</label>
                         <input value={address.name} onChange={(e) => setAddress({ ...address, name: e.target.value })} placeholder="Enter your name" className={inputClass} />
@@ -251,7 +251,7 @@ export default function Cart() {
                         <input value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} placeholder="10-digit mobile" className={inputClass} />
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
                         <label className="block text-xs font-semibold text-gray-500 mb-1">City</label>
                         <input value={address.city} onChange={(e) => setAddress({ ...address, city: e.target.value })} placeholder="City" className={inputClass} />
@@ -288,7 +288,7 @@ export default function Cart() {
                             <p className="font-semibold text-[#212121] text-sm line-clamp-1">{i.name}</p>
                             <p className="text-sm font-bold text-[#E8742C] mt-0.5">₹{price.toFixed(2)}</p>
                           </div>
-                          <div className="flex gap-2 shrink-0">
+                          <div className="flex flex-wrap gap-2 sm:shrink-0">
                             <button onClick={() => moveToCart(i)} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#43291B] text-white hover:bg-[#362115] transition">
                               Move to cart
                             </button>
@@ -374,7 +374,7 @@ export default function Cart() {
 
       {/* Mobile fixed Place Order */}
       {items.length > 0 && (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#E8DFC8] p-3 z-40 shadow-lg">
+        <div className="cart-mobile-bar lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#E8DFC8] p-3 z-40 shadow-lg">
           <button
             onClick={() => navigate("/checkout")}
             className="w-full bg-[#E8742C] hover:bg-[#D96520] text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2"

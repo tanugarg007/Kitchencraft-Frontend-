@@ -19,7 +19,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="container" style={{ padding: "64px 32px" }}>
+    <div className="container" style={{ padding: "clamp(32px, 6vw, 64px) clamp(16px, 4vw, 32px)" }}>
       <div style={{ marginBottom: 40, textAlign: "center" }}>
         <span className="eyebrow">Contact</span>
         <h1>Contact Us</h1>

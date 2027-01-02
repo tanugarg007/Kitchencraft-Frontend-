@@ -1,2 +1,7 @@
 .about-copy { max-width: 720px; font-size: 1.05rem; color: var(--text-muted); }
 .about-copy p { margin-bottom: 16px; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.hero-image { width: 100%; height: auto; border-radius: var(--radius-md); object-fit: cover; }
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+}

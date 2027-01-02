@@ -13,3 +13,8 @@
 .auth-tabs button.active { color: var(--primary); border-bottom-color: var(--primary); }
 .auth-foot { margin-top: 22px; text-align: center; font-size: .9rem; color: var(--text-muted); }
 .auth-foot a { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 480px) {
+  .auth-card { padding: 24px 18px; }
+     .auth-tabs button { padding: 10px 10px; font-size: .78rem; letter-spacing: .08em; }
+}

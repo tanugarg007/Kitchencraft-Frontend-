@@ -136,14 +136,14 @@ export default function ProductDetail() {
   const freeShip = settings?.freeShippingThreshold || "999";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
-      <nav className="text-sm text-charcoal/60 mb-4">
+    <div className="max-w-7xl mx-auto px-4 py-6 page-with-mobile-bar">
+      <nav className="text-sm text-charcoal/60 mb-4 break-words">
         <Link to="/" className="hover:text-terracotta">Home</Link> / <Link to="/catalog" className="hover:text-terracotta">Catalog</Link> / {product.category?.name && <><Link to={`/catalog?category=${product.category?.slug}`} className="hover:text-terracotta">{product.category.name}</Link> / </>}{product.name}
       </nav>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8 grid md:grid-cols-2 gap-8 md:gap-10">
+      <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-6 md:p-8 grid md:grid-cols-2 gap-6 md:gap-10">
         {/* Gallery */}
-        <div>
+        <div className="min-w-0">
           <div className="relative bg-stone-50 rounded-2xl overflow-hidden flex items-center justify-center mx-auto border border-stone-200 aspect-square" style={{ maxWidth: 520, width: "100%" }} onMouseEnter={() => setZoom(true)} onMouseLeave={() => setZoom(false)}>
             <img src={product.images?.[activeImg]} alt={product.name} className={`w-full h-full object-contain transition-transform duration-300 ${zoom ? "scale-150 cursor-zoom-in" : ""}`} />
           </div>
@@ -157,7 +157,7 @@ export default function ProductDetail() {
         </div>
 
         {/* Info */}
-        <div>
+        <div className="min-w-0">
           <p className="text-[14px] text-charcoal/50 uppercase">{product.category?.name} {product.subcategory && `• ${product.subcategory}`}</p>
           <h1 className="font-display mt-1" style={{ fontSize: "clamp(22px, 3vw, 30px)", lineHeight: 1.15 }}>{product.name}</h1>
           {product.item_code && <p className="text-[14px] text-charcoal/60 mt-1">Item Code: {product.item_code}</p>}
@@ -243,8 +243,8 @@ export default function ProductDetail() {
           <div className="mt-6 border rounded-xl p-4">
             <p className="font-semibold text-[14px] mb-2">Check delivery availability</p>
             <div className="flex gap-2">
-              <input value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="Enter pincode" className="flex-1 border rounded px-3 py-2 text-[14px]" />
-              <button onClick={handlePincode} className="px-4 py-2 rounded bg-stone-200 text-[14px]">Check</button>
+              <input value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="Enter pincode" className="flex-1 min-w-0 border rounded px-3 py-2 text-[14px]" />
+              <button onClick={handlePincode} className="px-4 py-2 rounded bg-stone-200 text-[14px] shrink-0">Check</button>
             </div>
             {pincodeMsg && <p className="text-[14px] mt-2 text-charcoal/70">{pincodeMsg}</p>}
           </div>
@@ -272,12 +272,12 @@ export default function ProductDetail() {
 
       {/* Tabs */}
       <section id="product-tabs" className="mt-10 bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
-        <div className="flex border-b border-stone-200">
+        <div className="flex border-b border-stone-200 overflow-x-auto">
           {[{ key: "description", label: "Description" }, { key: "details", label: "Product Details" }, { key: "shipping", label: "Shipping & Returns" }, { key: "reviews", label: `Reviews (${reviewAgg.count})` }].map((t) => (
             <button
               key={t.key}
               onClick={() => goToTab(t.key)}
-              className={`px-5 py-3 text-[14px] font-semibold border-b-2 transition ${tab === t.key ? "border-terracotta text-terracotta" : "border-transparent text-charcoal/60 hover:text-charcoal"}`}
+              className={`px-4 sm:px-5 py-3 text-[14px] font-semibold border-b-2 transition whitespace-nowrap shrink-0 ${tab === t.key ? "border-terracotta text-terracotta" : "border-transparent text-charcoal/60 hover:text-charcoal"}`}
             >
               {t.label}
             </button>
@@ -390,7 +390,7 @@ export default function ProductDetail() {
       )}
 
       {/* Mobile sticky bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t p-3 flex gap-2 z-40">
+      <div className="product-mobile-bar md:hidden fixed bottom-0 left-0 right-0 bg-white border-t p-3 flex gap-2 z-40">
         <button onClick={() => { addToCart(product, qty); toast.success("Added"); }} className="flex-1 btn-primary py-3 rounded-full text-[14px]">Add to Cart</button>
         <button onClick={buyNow} className="flex-1 bg-charcoal text-white py-3 rounded-full text-[14px]">Buy Now</button>
       </div>

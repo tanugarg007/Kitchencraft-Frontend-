@@ -17,3 +17,8 @@
 .detail-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 
 @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 768px) {
+  .product-mobile-bar, .cart-mobile-bar { bottom: 62px; }
+     .page-with-mobile-bar { padding-bottom: 140px; }
+}

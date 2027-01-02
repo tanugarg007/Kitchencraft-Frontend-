@@ -111,11 +111,11 @@ export default function ProductForm() {
       <h1 className="font-display text-3xl mb-4">{isEdit ? "Edit Product" : "New Product"}</h1>
       <form onSubmit={submit} className="space-y-4">
         <input required placeholder="Name" value={form.name} onChange={(e) => update("name", e.target.value)} className="w-full border rounded px-3 py-2" />
-        <div className="flex gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input placeholder="Item code" value={form.item_code} onChange={(e) => update("item_code", e.target.value)} className="flex-1 border rounded px-3 py-2" />
           <input placeholder="Brand" value={form.brand} onChange={(e) => update("brand", e.target.value)} className="flex-1 border rounded px-3 py-2" />
         </div>
-        <div className="flex gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <input placeholder="Pieces per set" value={form.pieces_per_set} onChange={(e) => update("pieces_per_set", e.target.value)} className="flex-1 border rounded px-3 py-2" />
           <input placeholder="Capacity" value={form.capacity} onChange={(e) => update("capacity", e.target.value)} className="flex-1 border rounded px-3 py-2" />
           <input placeholder="Material" value={form.material} onChange={(e) => update("material", e.target.value)} className="flex-1 border rounded px-3 py-2" />
@@ -129,17 +129,17 @@ export default function ProductForm() {
         <input placeholder="Subcategory" value={form.subcategory} onChange={(e) => update("subcategory", e.target.value)} className="w-full border rounded px-3 py-2" />
         <input placeholder="Short description" value={form.shortDescription} onChange={(e) => update("shortDescription", e.target.value)} className="w-full border rounded px-3 py-2" />
         <textarea placeholder="Description" value={form.description} onChange={(e) => update("description", e.target.value)} className="w-full border rounded px-3 py-2" />
-        <div className="flex gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input placeholder="MOQ" value={form.moq} onChange={(e) => update("moq", e.target.value)} className="flex-1 border rounded px-3 py-2" />
           <input placeholder="Price (optional)" value={form.price} onChange={(e) => update("price", e.target.value)} className="flex-1 border rounded px-3 py-2" />
           <input placeholder="MRP" value={form.mrp} onChange={(e) => update("mrp", e.target.value)} className="flex-1 border rounded px-3 py-2" />
         </div>
-        <div className="flex gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input type="number" placeholder="Stock qty" value={form.stockQty} onChange={(e) => update("stockQty", Number(e.target.value))} className="flex-1 border rounded px-3 py-2" />
           <input placeholder="Shipping text" value={form.shippingText} onChange={(e) => update("shippingText", e.target.value)} className="flex-1 border rounded px-3 py-2" />
           <input placeholder="Returns text" value={form.returnsText} onChange={(e) => update("returnsText", e.target.value)} className="flex-1 border rounded px-3 py-2" />
         </div>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <label><input type="checkbox" checked={form.isFeatured} onChange={(e) => update("isFeatured", e.target.checked)} /> Featured</label>
           <label><input type="checkbox" checked={form.isActive} onChange={(e) => update("isActive", e.target.checked)} /> Active</label>
         </div>
@@ -172,7 +172,7 @@ export default function ProductForm() {
             <button type="button" onClick={addSpec} className="text-terracotta text-sm">+ Add</button>
           </div>
           {form.specs.map((s, i) => (
-            <div key={i} className="flex gap-2 mb-2">
+            <div key={i} className="flex flex-wrap gap-2 mb-2">
               <input placeholder="Key" value={s.key} onChange={(e) => updateSpec(i, "key", e.target.value)} className="flex-1 border rounded px-3 py-2" />
               <input placeholder="Value" value={s.value} onChange={(e) => updateSpec(i, "value", e.target.value)} className="flex-1 border rounded px-3 py-2" />
               <button type="button" onClick={() => removeSpec(i)} className="text-red-600">x</button>

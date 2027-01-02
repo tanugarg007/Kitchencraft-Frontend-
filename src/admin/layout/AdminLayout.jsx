@@ -183,7 +183,7 @@ export default function AdminLayout() {
           <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-[#EADFCE] px-4 md:px-6 py-3">
             <div className="flex flex-col md:flex-row md:items-center gap-3">
               <h1 className="text-[24px] font-semibold leading-tight">{title}</h1>
-              <div className="flex items-center gap-3 md:ml-auto">
+              <div className="flex flex-wrap items-center gap-3 md:ml-auto">
                 <button
                   onClick={() => navigate("/admin/orders")}
                   title={pendingOrders > 0 ? `${pendingOrders} pending order${pendingOrders === 1 ? "" : "s"}` : "No pending orders"}
@@ -202,7 +202,7 @@ export default function AdminLayout() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search..."
-                    className="pl-9 pr-3 py-2 rounded-xl border border-[#EADFCE] bg-white text-[14px] w-48 md:w-64 focus:outline-none focus:ring-2 focus:ring-[#B8893E]"
+                    className="pl-9 pr-3 py-2 rounded-xl border border-[#EADFCE] bg-white text-[14px] w-44 sm:w-48 md:w-64 max-w-[60vw] focus:outline-none focus:ring-2 focus:ring-[#B8893E]"
                   />
                 </div>
                 <div className="relative hidden md:block">

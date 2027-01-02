@@ -294,7 +294,7 @@ const [loading, setLoading] = useState(false);
                     value={countryCode}
                     onChange={(e) => setCountryCode(e.target.value)}
                     className="input"
-                    style={{ width: 150, flexShrink: 0 }}
+                    style={{ width: "clamp(92px, 30vw, 150px)", flexShrink: 0 }}
                   >
                     {countryCodes.map((c) => (
                       <option key={c.code} value={c.code}>{c.label}</option>
